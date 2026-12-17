@@ -26,7 +26,24 @@ def output_path() -> Path:
     return Path("/output/entry.txt")
 
 
+def validate_entry(text: str) -> None:
+    """Guard the kit gates: fail hard before writing if limits are broken.
+
+    The bounty asks for one short group-chat reply, so the entry must stay
+    within 25 words and 1-280 UTF-8 characters. Checking here means a bad
+    future edit to ENTRY raises immediately instead of silently producing
+    an entry the kit would reject.
+    """
+    word_count = len(text.split())
+    assert word_count <= 25, f"entry has {word_count} words, limit is 25"
+    char_count = len(text.encode("utf-8").decode("utf-8"))
+    assert 1 <= char_count <= 280, (
+        f"entry has {char_count} UTF-8 characters, must be 1-280"
+    )
+
+
 def main() -> None:
+    validate_entry(ENTRY)
     path = output_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(ENTRY + "\n", encoding="utf-8")
